@@ -1,304 +1,84 @@
+![NetTools Pro](docs/media/banner.webp)
+
 # NetTools Pro
 
-Cross-platform network diagnostics, camera discovery, stream viewing, and system utility toolkit.
+NetTools Pro brings network diagnostics and IP camera tools into one desktop app for Windows and Linux. A field technician can trace a connection, find a camera on the local network and open its feed alongside three others. A network administrator can use the same workspace to watch interface traffic or look up a subnet offline.
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)
-![Status](https://img.shields.io/badge/Status-Active-brightgreen.svg)
-![Release](https://img.shields.io/github/v/release/ZodiacNor/NetToolsPro)
+**[Download the latest stable release · v1.10.0](https://github.com/ZodiacNor/NetToolsPro/releases/tag/v1.10.0)** · [Screenshots](#screenshots) · [Run from source](#run-from-source)
 
----
+## Download and run
 
-## Overview
+| Platform | Portable download | Launch |
+| --- | --- | --- |
+| Windows x64 | [NetToolsPro-windows-x64.exe](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-windows-x64.exe) | Double-click the executable. |
+| Linux x86_64 | [NetToolsPro-linux-x86_64.bin](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-linux-x86_64.bin) | Run the commands below in the download directory. |
 
-NetTools Pro is a portable desktop toolkit for practical network diagnostics, IP camera discovery and live stream viewing, monitoring, and common system utility workflows. It is built with Python and CustomTkinter and runs on both Windows and Linux.
-
-The application is intended for IT technicians, network administrators, field service work, and lab/diagnostic use. All actions are user-controlled and run locally on the operator's machine.
-
----
-
-## Screenshots
-
-### Dashboard
-
-![NetTools Pro dashboard](docs/screenshots/workspace-dashboard.png)
-
-The dashboard screenshot shows the v1.10.0 workspace update.
-
-### Camera Discovery
-
-![NetTools Pro camera finder](docs/screenshots/camera-finder.png)
-
-### Stream Viewer
-
-![NetTools Pro stream viewer](docs/screenshots/stream-viewer.png)
-
-### Traceroute
-
-![NetTools Pro traceroute](docs/screenshots/traceroute.png)
-
----
-
-## Local candidate
-
-Version **1.10.2** in local `dist/` bounds reverse DNS and stops further host probes
-after cancellation. It also restores live BlueZ device updates, closes failed scan
-connections, and exports binary Bluetooth advertisements correctly. It has not been published. The public release below remains 1.10.0.
-
-## Latest Release
-
-| Platform | Asset | Notes |
-|---|---|---|
-| Windows x64 | `NetToolsPro-windows-x64.exe` | Portable executable |
-| Linux x86_64 | `NetToolsPro-linux-x86_64.bin` | Portable Linux binary |
-
-Release assets are published on the [GitHub Releases page](https://github.com/ZodiacNor/NetToolsPro/releases).
-
-SHA-256 checksums are included with each release as `SHA256SUMS.txt`.
-
-### Windows usage
-
-Download `NetToolsPro-windows-x64.exe` from the latest release and run it.
-
-Some diagnostics or system-level operations may require Administrator privileges.
-
-### Linux usage
-
-Download `NetToolsPro-linux-x86_64.bin` from the latest release and run it:
-
-```bash
+```sh
 chmod +x NetToolsPro-linux-x86_64.bin
 ./NetToolsPro-linux-x86_64.bin
 ```
 
-The Linux binary is provided for x86_64 Linux systems. It has been built and tested on Fedora. For other distributions, running from source or rebuilding locally may provide the best compatibility.
+The portable builds include Python. The Linux binary was built and tested on Fedora. To verify a download, compare its SHA-256 hash with the entry for its filename. [Release checksums](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/SHA256SUMS.txt) · [Release notes and platform checks](docs/releases/v1.10.0.md)
 
----
+## Screenshots
 
-## Highlights
+These screenshots come from the **1.10.2 Linux build**, the version currently in the source tree. The downloadable release is **1.10.0**. The addresses and video feeds shown here belong to an isolated demonstration network.
 
-### Workspace (v1.10.0)
+### Network overview
 
-- Faster startup: tool pages are created when first opened and then retained
-- Find tools with **Ctrl+K**, including terms such as RTSP, BLE, CIDR, and wake on LAN; **Enter** opens the first match and **Escape** clears the search
-- Refreshed dashboard with live upload/download rates, resource bars, and quick-launch buttons
-- Dashboard system checks run in the background and pause when another page is selected
-- Settings and favorites survive binary upgrades, with atomic saves and safe migration from older app-local JSON files
+The dashboard puts the machine’s local address and gateway next to live transfer rates and resource usage. Use the quick-launch buttons to start a check, or press **Ctrl+K**, type a tool name and press **Enter**.
 
-See [workspace update and verification](docs/workspace-update.md) for storage locations, test commands, and remaining limitations.
+![Dashboard showing live network traffic, the local address and gateway, quick-launch tools and a completed traceroute](docs/screenshots/workspace-dashboard.png)
 
-### Network Diagnostics
+### Camera stream wall
 
-- Ping testing
-- Port scanning
-- Traceroute
-- DNS lookup
-- CIDR/network scanning
-- ARP table inspection
-- Subnet calculations
-- Interface overview
-- Bluetooth Scanner for Fedora/Linux through BlueZ D-Bus
+Select a slot and paste a stream URL, or open a camera from Camera Finder. Each of the four slots can display a separate feed. Here the viewer is playing four local MJPEG test patterns. It also supports RTSP and HTTP JPEG snapshots.
 
-### Camera Discovery & Stream Wall
+![Four distinct MJPEG test patterns playing simultaneously in the NetTools Pro stream wall](docs/screenshots/stream-viewer.png)
 
-- IP camera discovery
-- RTSP, MJPEG, JPEG, and HTTP camera endpoint support
-- 4-slot Camera Stream Wall for viewing multiple streams simultaneously
-- Camera Finder integration
-- Stream probing and candidate detection
-- Snapshot support
-- Fullscreen and restore per slot
-- Per-slot URL and credential input
-- Suitable for local IP camera troubleshooting and service workflows
+| Camera Finder | Bandwidth Monitor |
+| --- | --- |
+| [![Camera Finder with a demonstration subnet and discovery methods selected](docs/screenshots/camera-finder.png)](docs/screenshots/camera-finder.png) | [![Bandwidth Monitor graph showing traffic from the local video feeds](docs/screenshots/bandwidth-monitor.png)](docs/screenshots/bandwidth-monitor.png) |
+| Choose which discovery methods to use, including ONVIF and SSDP. | Follow receive and transmit rates over the last 60 seconds. |
 
-### Monitoring
+| Traceroute | Subnet Calculator |
+| --- | --- |
+| [![Traceroute displaying the single hop to the demonstration host](docs/screenshots/traceroute.png)](docs/screenshots/traceroute.png) | [![Subnet Calculator showing the mask, host range and broadcast address for a /26 network](docs/screenshots/subnet-calculator.png)](docs/screenshots/subnet-calculator.png) |
+| Inspect each hop and its response times. | Enter a host and prefix to see the usable range, broadcast address and mask. |
 
-- Interface statistics
-- Bandwidth monitoring
-- Active TCP/UDP connection view
-- System and network status overview
+## Other tools in the workspace
 
-### System Utilities
+- **Network diagnostics** — Check reachability with Ping, look up DNS records, inspect the ARP table and active connections, or send a Wake-on-LAN packet.
+- **Bluetooth discovery on Linux** — Inspect BLE advertisements, Classic devices and cached BlueZ records. Filter results and export to CSV or JSON. [BlueZ setup and supported modes](docs/bluetooth-scanner-fedora43.md)
+- **System tools and Script Lab** — View system diagnostics and run saved scripts with their output alongside the editor. Windows also includes SFC and DISM tools. Running Python scripts from Script Lab requires an external Python interpreter.
+- **Favorites and settings** — Save frequently used targets. Preferences and favorites are stored per user and survive executable upgrades. [Workspace and storage details](docs/workspace-update.md)
 
-- System diagnostics
-- Backup/restore helper workflows
-- Windows utility functions
-- Linux-aware command wrappers where supported
-
-### Script Lab
-
-- Built-in script editor
-- Run and inspect command/script output
-- Useful for repeatable diagnostics and field troubleshooting
-
-### Bluetooth Scanner
-
-- Fedora/Linux BlueZ D-Bus backend
-- Auto, BLE-only, Classic-only, Known/cached, and Diagnostic modes
-- Detects visible Classic devices, BLE advertisements, unnamed BLE broadcasters, random/private BLE addresses, and known/cached BlueZ devices
-- JSON and CSV export
-- Uses precise labels such as `Anonymous BLE`, `Random/private address`, `Unknown broadcaster`, and `Cached/known device`
-
-See [Bluetooth Scanner — Fedora 43](docs/bluetooth-scanner-fedora43.md) for setup, limits, diagnostics, and manual test plan.
-
----
-
-## Responsible Use
-
-NetTools Pro is intended for legitimate diagnostics, troubleshooting, learning, and authorized network work.
-
-- Use it only on systems and networks you own or have explicit permission to test.
-- Some features may require Administrator/root privileges depending on platform and operation.
-- All actions are user-initiated; the operator is responsible for how the tool is used.
-
----
+Use discovery and capture on networks you own or have permission to inspect. Some packet capture and system maintenance operations need elevated privileges.
 
 ## Run from source
 
-### Linux
+Use **Python 3.11 or newer**. The source tree is at **1.10.2**, which includes fixes for reverse-DNS timeouts, scan cancellation and BlueZ device updates. [Changelog](CHANGELOG.md)
 
-```bash
+```sh
 git clone https://github.com/ZodiacNor/NetToolsPro.git
 cd NetToolsPro
-
-python3 -m venv .venv
-source .venv/bin/activate
-
-pip install --upgrade pip
-pip install -r requirements.txt
-
-python3 nettools.py
 ```
 
-An optional `install.sh` is provided to set up the environment:
+**Linux.** The setup helper installs the system packages and creates a project virtual environment. [Linux installation guide](INSTALL-LINUX.md)
 
-```bash
+```sh
 bash install.sh
-source .venv/bin/activate
-python3 nettools.py
+.venv/bin/python nettools.py
 ```
 
-### Windows
+To package the Linux executable, install PyInstaller in the same environment and run `.venv/bin/pyinstaller --clean -y NetToolsPro.bin.spec`. The build produces `dist/NetToolsPro.bin`.
+
+**Windows (PowerShell).** Create a virtual environment and launch the app with its interpreter. For a packaged executable, follow the build instructions. [Windows build guide](docs/windows-build.md)
 
 ```powershell
-git clone https://github.com/ZodiacNor/NetToolsPro.git
-cd NetToolsPro
-
 py -3 -m venv .venv
-.venv\Scripts\activate
-
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
-python nettools.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe nettools.py
 ```
 
-If the Python Launcher (`py`) is not available, replace `py -3 -m venv .venv` with `python -m venv .venv`.
-
----
-
-## Build from source
-
-### Windows
-
-PowerShell:
-
-```powershell
-.\build.bat
-```
-
-Command Prompt:
-
-```cmd
-build.bat
-```
-
-PowerShell requires the `.\` prefix when running a batch file from the current directory.
-
-The build script:
-
-- Detects Python (`py -3` first, falls back to `python`)
-- Creates and uses `.venv`
-- Installs dependencies via `python -m pip`
-- Runs a compile check with `py_compile`
-- Builds the executable with PyInstaller using `NetTools Pro.spec`
-- Copies the resulting artifact to `release\NetToolsPro-windows-x64.exe`
-
-### Linux
-
-```bash
-source .venv/bin/activate
-python3 -m py_compile nettools.py
-pyinstaller --clean -y NetToolsPro.bin.spec
-chmod +x dist/NetToolsPro.bin
-```
-
-The resulting binary can be copied to `release/NetToolsPro-linux-x86_64.bin`.
-
-## Notes
-
-- The Linux binary has been built and tested on Fedora x86_64. For other distributions, running from source or rebuilding locally may provide the best compatibility.
-- Some network and system tools may require Administrator/root privileges.
-- Bluetooth Scanner requires BlueZ on Linux and should be used only on systems or radio environments where you have permission.
----
-
-## Project Structure
-
-```
-NetToolsPro/
-├── nettools.py
-├── modules/
-│   ├── app_storage.py
-│   ├── dashboard_stats.py
-│   ├── tool_search.py
-│   └── bluetooth_scanner/
-├── platform_utils/
-├── system_backend.py
-├── docs/
-│   ├── screenshots/
-│   ├── bluetooth-scanner-fedora43.md
-│   ├── skills/
-│   └── windows-scripts/
-├── requirements.txt
-├── install.sh
-├── build.bat
-├── NetToolsPro.bin.spec
-├── NetTools Pro.spec
-├── INSTALL-LINUX.md
-├── CHANGELOG.md
-├── RELEASE_NOTES_v1.9.0.md
-├── LICENSE
-└── README.md
-```
-
-The `dist/` directory contains the current local builds and is excluded from version control. Release binaries are distributed via GitHub Releases, not committed to the repository.
-
-## Roadmap
-
-- Improved Camera Finder to Stream Wall workflow
-- Persistent Stream Wall profiles
-- Broader cross-platform diagnostics coverage
-- Additional screenshots and documentation
-- More structured release cadence
-
----
-
-## Author
-
-Created by Bengt Simon Røch Dragseth.
-
----
-
-## License
-
-Released under the MIT License. See [LICENSE](LICENSE) for details.
-
-## Version 1.10.0 (2026-11-04)
-
-Linux: `dist/NetToolsPro.bin`. Windows: `dist/NetToolsPro.exe`.
-Download the published binaries and `SHA256SUMS.txt` from the
-[v1.10.0 release](https://github.com/ZodiacNor/NetToolsPro/releases/tag/v1.10.0).
-See the [release notes](docs/releases/v1.10.0.md) for changes and verification.
-See [Windows build and verification](docs/windows-build.md) for the reproducible
-build, isolated Wine checks, and physical-platform limitations.
+Created by Bengt Simon Røch Dragseth. [MIT License](LICENSE)
