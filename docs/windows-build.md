@@ -1,8 +1,6 @@
-# Windows build — local 1.10.2 candidate
+# Windows x64 build
 
-The local Windows executable is `dist/NetToolsPro.exe` (x64 PE GUI).
-It includes the same 1.10.2 workspace code as the Linux binary. File and product
-version resources now match the application version.
+The Windows distribution is a portable GUI executable. The local build produces `dist/NetToolsPro.exe`. Release assets use the name `NetToolsPro-windows-x64.exe`. The 1.11.0 RC 1 executable reports product version 1.11.0.
 
 ## Build on Windows
 
@@ -40,14 +38,6 @@ The helper requires a prepared project-owned CPython prefix. It verifies its
 private N: drive points to this project. Wine and CPython must already exist;
 it does not install system packages.
 
-Verification on 2026-11-04: 66 source unit tests (61 passed, five skipped), a real
-Windows Tk GUI visiting all 25 pages, search, synthetic four-slot camera rendering,
-fullscreen/restore, viewer handoff, scan cancellation/restart, bandwidth timers,
-and mocked tray lifecycle. Packaged PE startup also stayed alive for 15 seconds
-with isolated saved data and no stderr. This is Wine evidence,
-not a physical Windows, real camera, Bluetooth, or Windows tray acceptance test.
-No provider, camera, network scan, or Bluetooth discovery was invoked.
+## Verification
 
-The GUI test now waits for Windows Configure events before measuring resized
-widgets. It retains the minimum-window layout assertion and applies the
-Linux-only no-pystray assertion only on Linux.
+The 1.11.0 RC 1 build ran all three background component profiles on Windows 10 and Windows 11 virtual machines. See the release notes for the tested editions, recovery checks and hardware coverage. [1.11.0 RC 1 verification](releases/v1.11.0-rc.1.md)

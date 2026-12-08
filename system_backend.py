@@ -302,30 +302,41 @@ class WindowsBackend(SystemBackend):
         yield ("DISM repair complete.", "success")
 
     def export_services(self, path: str) -> None:
-        ps = (
-            "Get-Service | ForEach-Object { [PSCustomObject]@{ "
-            "Name=$_.Name; Status=$_.Status.ToString(); "
-            "StartType=$_.StartType.ToString() } } "
-            f"| ConvertTo-Json -Depth 2 "
-            f"| Set-Content -Path '{path}' -Encoding UTF8"
-        )
-        res = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-            capture_output=True, text=True, creationflags=SUBPROCESS_FLAGS)
-        if res.returncode != 0:
-            raise IOError(res.stderr)
+        import json
+        from modules.debloat.windows import WindowsSystem
+        labels = ("Boot", "System", "Automatic", "Manual", "Disabled")
+        records = []
+        with WindowsSystem() as system:
+            for service in psutil.win_service_iter():
+                mode, delayed = system.read("Service", service.name())
+                records.append({"Name": service.name(), "Status": service.status(),
+                                "StartType": "AutomaticDelayedStart" if delayed else labels[mode]})
+        if not records:
+            raise OSError("Windows returned an empty service inventory.")
+        from modules.debloat.operations import _save
+        _save(Path(path), records)
 
     def set_service_startup(self, name: str, startup_type: str, dry: bool) -> tuple:
-        if dry:
-            return True, f"WOULD: Set-Service '{name}' -StartupType {startup_type}"
-        ps = (f"try {{ Set-Service -Name '{name}' -StartupType {startup_type} "
-              f"-ErrorAction Stop; Write-Output 'OK: {name} -> {startup_type}' }} "
-              f"catch {{ Write-Output ('FAIL: {name}: ' + $_.Exception.Message) }}")
-        res = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-            capture_output=True, text=True, creationflags=SUBPROCESS_FLAGS)
-        line = res.stdout.strip() or res.stderr.strip()
-        return line.startswith("OK:"), line
+        from modules.debloat.windows import WindowsSystem, set_startup_mode
+        modes = {"automatic": [2, False], "automaticdelayedstart": [2, True],
+                 "manual": [3, False], "disabled": [4, False], "boot": [0, False], "system": [1, False]}
+        target = modes.get(startup_type.casefold())
+        if target is None or not name or any(c in name for c in ("/", chr(92), chr(0))):
+            return False, "Invalid service name or startup type."
+        try:
+            with WindowsSystem() as system:
+                if system.read("Service", name) == target:
+                    return True, f"Already configured: {name}"
+                if target[0] < 2:
+                    return False, f"Boot driver changes are protected: {name}"
+                if dry:
+                    return True, f"Would restore {name} to {startup_type}"
+                set_startup_mode(name, target)
+                if system.read("Service", name) != target:
+                    raise OSError("Windows returned a different startup type.")
+            return True, f"Restored {name} to {startup_type}"
+        except Exception as exc:
+            return False, f"Could not restore {name}: {exc}"
 
     def run_arp_scan(self, stop_event: Event, **kwargs) -> Iterator[OutputLine]:
         """ARP Scan is Linux-only. The frontend should not call this on Windows."""

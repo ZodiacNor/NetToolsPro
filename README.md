@@ -4,25 +4,48 @@
 
 NetTools Pro brings network diagnostics and IP camera tools into one desktop app for Windows and Linux. A field technician can trace a connection, find a camera on the local network and open its feed alongside three others. A network administrator can use the same workspace to watch interface traffic or look up a subnet offline.
 
-**[Download the latest stable release · v1.10.0](https://github.com/ZodiacNor/NetToolsPro/releases/tag/v1.10.0)** · [Screenshots](#screenshots) · [Run from source](#run-from-source)
+[Latest stable release · v1.10.0](https://github.com/ZodiacNor/NetToolsPro/releases/tag/v1.10.0) · [Try the 1.11.0 Windows debloater](https://github.com/ZodiacNor/NetToolsPro/releases/tag/v1.11.0-rc.1) · [Screenshots](#screenshots) · [Run from source](#run-from-source)
 
 ## Download and run
 
-| Platform | Portable download | Launch |
+| Platform | Stable 1.10.0 | Release candidate 1.11.0 RC 1 |
 | --- | --- | --- |
-| Windows x64 | [NetToolsPro-windows-x64.exe](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-windows-x64.exe) | Double-click the executable. |
-| Linux x86_64 | [NetToolsPro-linux-x86_64.bin](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-linux-x86_64.bin) | Run the commands below in the download directory. |
+| Windows x64 | [Download EXE](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-windows-x64.exe) | [Download EXE with Windows debloater](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.11.0-rc.1/NetToolsPro-windows-x64.exe) |
+| Linux x86_64 | [Download Linux binary](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/NetToolsPro-linux-x86_64.bin) | [Download Linux candidate](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.11.0-rc.1/NetToolsPro-linux-x86_64.bin) |
+| SHA-256 checksums | [Stable checksums](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/SHA256SUMS.txt) | [Candidate checksums](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.11.0-rc.1/SHA256SUMS.txt) |
+
+Both portable builds include Python. On Windows, double-click the executable. On Linux, run these commands in the download directory.
 
 ```sh
 chmod +x NetToolsPro-linux-x86_64.bin
 ./NetToolsPro-linux-x86_64.bin
 ```
 
-The portable builds include Python. The Linux binary was built and tested on Fedora. To verify a download, compare its SHA-256 hash with the entry for its filename. [Release checksums](https://github.com/ZodiacNor/NetToolsPro/releases/download/v1.10.0/SHA256SUMS.txt) · [Release notes and platform checks](docs/releases/v1.10.0.md)
+## Windows debloater in 1.11.0 RC 1
+
+Open **System Tools → Analyze background components** to inspect services, startup entries, scheduled tasks and diagnostic settings on this PC. Select a row to see its function, criticality and the effect of disabling it.
+
+| Profile | What it selects |
+| --- | --- |
+| **Choose Your Own** | Starts with an empty selection. Pick individual eligible components and review their dependencies. |
+| **Safe Automatic** | Selects verified nonessential components and the lowest diagnostic setting supported by the Windows edition. |
+| **Bare Bones** | Also selects eligible features such as printing or OneDrive startup. Review each consequence before applying. System stability cannot be guaranteed. |
+
+![Choose Your Own on Windows 10 Education, with the Fax service selected and its purpose and impact displayed](docs/screenshots/windows-background-components.png)
+
+You can review the list as a standard user. Applying or undoing changes requires administrator rights. Unknown components stay protected. Device management and service dependencies can also lock individual settings or the entire inventory.
+
+Choose **Undo a run** to restore the values recorded for the same PC and account. If the main window cannot open, use the journal path shown when the changes were applied and run the following from an elevated terminal.
+
+```text
+NetToolsPro.exe --debloat-undo "C:\Program Files\NetTools Pro\Recovery\your-journal.json"
+```
+
+All three profiles were tested through reboot and recovery on Windows 10 Pro, Windows 10 Education and Windows 11 Pro. [Release notes and test results](docs/releases/v1.11.0-rc.1.md)
 
 ## Screenshots
 
-These screenshots come from the **1.10.2 Linux build**, the version currently in the source tree. The downloadable release is **1.10.0**. The addresses and video feeds shown here belong to an isolated demonstration network.
+The following images show the 1.10.2 Linux workspace on an isolated demonstration network. The Windows screenshot above comes from the 1.11.0 candidate.
 
 ### Network overview
 
@@ -57,7 +80,7 @@ Use discovery and capture on networks you own or have permission to inspect. Som
 
 ## Run from source
 
-Use **Python 3.11 or newer**. The source tree is at **1.10.2**, which includes fixes for reverse-DNS timeouts, scan cancellation and BlueZ device updates. [Changelog](CHANGELOG.md)
+Use **Python 3.11 or newer**. The source tree is at **1.11.0**, which adds the Windows background component profiles and includes fixes for reverse-DNS timeouts, scan cancellation and BlueZ device updates. [Changelog](CHANGELOG.md)
 
 ```sh
 git clone https://github.com/ZodiacNor/NetToolsPro.git

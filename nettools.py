@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-NetTools Pro v1.10.2 - Network Engineering Toolkit
+NetTools Pro v1.11.0 - Network Engineering Toolkit
 A cross-platform network diagnostic and utility toolkit.
 
 Author:      Bengt Simon Røch Dragseth
@@ -10,10 +10,16 @@ Copyright:   Copyright (c) 2026 Bengt Simon Røch Dragseth
 Repository:  https://github.com/ZodiacNor/NetToolsPro
 """
 
-__version__   = "1.10.2"
+__version__   = "1.11.0"
 __author__    = "Bengt Simon Røch Dragseth"
 __license__   = "MIT"
 __copyright__ = "Copyright (c) 2026 Bengt Simon Røch Dragseth"
+
+import sys
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--debloat-undo"]:
+    from modules.debloat.operations import recover_cli
+    raise SystemExit(recover_cli(sys.argv[2:]))
 
 import customtkinter as ctk
 import tkinter as tk
@@ -25,7 +31,6 @@ import queue
 import time
 import ipaddress
 import os
-import sys
 import struct
 import re
 import json
@@ -92,7 +97,7 @@ SUBPROCESS_FLAGS = _pu_detect.SUBPROCESS_FLAGS
 
 # ==================== Application Metadata ====================
 APP_NAME        = "NetTools Pro"
-APP_VERSION     = "1.10.2"
+APP_VERSION     = "1.11.0"
 APP_AUTHOR      = "Bengt Simon Røch Dragseth"
 APP_LICENSE     = "MIT"
 APP_COPYRIGHT   = "Copyright (c) 2026 Bengt Simon Røch Dragseth"
@@ -6164,67 +6169,6 @@ SCRIPT_LAB_FILETYPES = [
     ("All files", "*.*"),
 ]
 
-# ---------------------------------------------------------------------------
-# Service lists — taken verbatim from SkipperToolkit.ps1 ($Script:SafeDisableServices,
-# $Script:AggressiveExtraDisableServices, $Script:ManualServices).
-#
-# SAFE profile (29 services → set Disabled):
-#   ASUS/OEM bloat, Xbox services, telemetry, and home-network services
-#   that are rarely needed. Does NOT touch DPS, WdiServiceHost, WdiSystemHost,
-#   WerSvc, Hyper-V, WSL, Defender, Firewall, or Security Center.
-#
-# MANUAL services (2 services → set Manual, not Disabled):
-#   UsoSvc (Windows Update Orchestrator) and WSearch (Windows Search)
-#   are set to Manual so they can still be started on demand.
-#
-# AGGRESSIVE additions (16 extra services → set Disabled):
-#   Includes diagnostic helpers (DPS, WdiServiceHost, WdiSystemHost, WerSvc),
-#   developer/IT services (WinRM, lmhosts), and Hyper-V / WSL / container
-#   networking services. Only present in AGGRESSIVE profile.
-#   Windows Defender, Firewall, and Security Center are NOT included.
-# ---------------------------------------------------------------------------
-
-# Developer note — SAFE is *performance-oriented*, not zero-risk:
-#   RemoteRegistry  → may be needed by some remote-admin tools
-#   WebClient       → required by some mapped-drive / SharePoint workflows
-#   SSDPSRV / upnphost → disables network device discovery (UPnP)
-#   SharedAccess    → disables Internet Connection Sharing
-#   DiagTrack       → Windows telemetry (intentional)
-# Review this list before running on a production or developer machine.
-
-# SAFE — disable these (29 total)
-_SAFE_SERVICES = [
-    # ASUS / OEM bloat
-    "AsusAppService", "ASUSSoftwareManager", "ASUSSwitch", "AsusCertService",
-    "ASUSOptimization", "ASUSSystemAnalysis", "ASUSSystemDiagnosis", "AsusPTPService",
-    # Telemetry / misc
-    "DiagTrack", "whesvc", "wisvc", "InventorySvc", "RetailDemo", "MapsBroker",
-    "Fax", "RemoteRegistry", "PushToInstall", "WbioSrvc", "wcncsvc", "lfsvc",
-    # Xbox
-    "XboxGipSvc", "XblAuthManager", "XboxNetApiSvc", "XblGameSave",
-    # Rarely-needed home network services
-    "SharedAccess", "SSDPSRV", "upnphost", "WwanSvc", "WebClient",
-]
-
-# MANUAL — set startup type to Manual (not Disabled) — both profiles
-_MANUAL_SERVICES = ["UsoSvc", "WSearch"]
-
-# AGGRESSIVE additions — disable these on top of SAFE (16 additional)
-# WARNING: affects diagnostics, WinRM, Hyper-V, WSL, and container networking
-_AGGRESSIVE_ADDITIONS = [
-    "DPS", "WdiServiceHost", "WdiSystemHost", "WerSvc",
-    "lmhosts", "dot3svc", "WinRM",
-    "hns", "WSLService", "HvHost",
-    "wmiApSrv", "PcaSvc", "StiSvc", "TapiSrv", "WManSvc",
-    "perceptionsimulation",
-]
-
-# Combined list for aggressive debloat (29 + 16 = 45 to disable)
-_ALL_DEBLOAT_SERVICES = _SAFE_SERVICES + [
-    s for s in _AGGRESSIVE_ADDITIONS if s not in _SAFE_SERVICES
-]
-
-
 class SystemToolsFrame(BaseToolFrame):
     """Windows maintenance, repair, and service management tools."""
 
@@ -6304,11 +6248,8 @@ class SystemToolsFrame(BaseToolFrame):
 
             # Service Debloat
             if "debloat" in TOOLS:
-                section("Service Debloat")
-                btn(f"Safe Debloat  ({len(_SAFE_SERVICES)} off, {len(_MANUAL_SERVICES)} manual)",
-                    self._run_safe_debloat, "#E65100", "#BF360C")
-                btn(f"Aggressive  ({len(_ALL_DEBLOAT_SERVICES)} off, {len(_MANUAL_SERVICES)} manual)",
-                    self._run_aggressive_debloat, "#B71C1C", "#7F0000")
+                section("Windows Debloater")
+                btn("Analyze background components", self._open_debloater)
 
             # Backup / Restore
             if "backup" in TOOLS or "restore" in TOOLS:
@@ -6524,7 +6465,11 @@ class SystemToolsFrame(BaseToolFrame):
         threading.Thread(target=self._worker_backup, args=(path,), daemon=True).start()
 
     def _worker_backup(self, path: str):
-        self._do_backup(path)
+        try:
+            self._do_backup(path)
+        except Exception as exc:
+            self._finish(f"Backup failed: {exc}", "error")
+            return
         self._finish(f"Backup complete: {pathlib.Path(path).name}", "success")
 
     # ── Service Restore ───────────────────────────────────────────────────────
@@ -6540,12 +6485,13 @@ class SystemToolsFrame(BaseToolFrame):
             return
         # Validate the JSON file before spawning the thread
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
             if not isinstance(data, list) or not data:
                 raise ValueError("File is empty or not a list")
-            if not {"Name", "StartType"}.issubset(data[0].keys()):
-                raise ValueError("Missing required fields: Name, StartType")
+            if not all(isinstance(row, dict) and all(isinstance(row.get(key), str) and row[key].strip()
+                       for key in ("Name", "StartType")) for row in data):
+                raise ValueError("Invalid service name or startup type in backup")
         except Exception as e:
             messagebox.showerror("Invalid Backup File", str(e))
             return
@@ -6590,125 +6536,15 @@ class SystemToolsFrame(BaseToolFrame):
             f"Restore complete — OK: {ok}  Failed: {fail}",
             "success" if fail == 0 else "warning")
 
-    # ── Safe Debloat ──────────────────────────────────────────────────────────
-
-    def _run_safe_debloat(self):
+    def _open_debloater(self):
+        from modules.debloat.window import DebloatWindow
         if self._abort_if_running():
             return
-        dry = self.dry_run_var.get()
-        if not messagebox.askyesno(
-                "Safe Debloat",
-                f"Disable {len(_SAFE_SERVICES)} non-essential services and set "
-                f"{len(_MANUAL_SERVICES)} to Manual startup.\n\n"
-                f"{'DRY RUN — no changes will be applied.' if dry else 'A timestamped backup will be saved to Documents/NetTools Pro first.'}\n\n"
-                "Continue?",
-                icon="warning"):
+        dialog = getattr(self, "_debloat_window", None)
+        if dialog is not None and dialog.winfo_exists():
+            dialog.lift()
             return
-        # Pre-compute backup path on main thread (mkdir is fast); actual backup runs in worker
-        backup_path = None
-        if not dry:
-            p = (pathlib.Path.home() / "Documents" / "NetTools Pro" /
-                 f"svc_pre_debloat_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
-            p.parent.mkdir(parents=True, exist_ok=True)
-            backup_path = str(p)
-        self.ui_started()
-        self.output.clear()
-        self._log("START: Safe Debloat")
-        self.start_poll()
-        threading.Thread(target=self._worker_debloat,
-                         args=(_SAFE_SERVICES, "Safe Debloat", dry, backup_path),
-                         daemon=True).start()
-
-    # ── Aggressive Debloat ────────────────────────────────────────────────────
-
-    def _run_aggressive_debloat(self):
-        if self._abort_if_running():
-            return
-        # Stage 1 — strong warning with accurate service description
-        if not messagebox.askyesno(
-                "Aggressive Debloat — WARNING",
-                f"AGGRESSIVE mode disables {len(_ALL_DEBLOAT_SERVICES)} services and sets "
-                f"{len(_MANUAL_SERVICES)} to Manual.\n\n"
-                "In addition to Safe-mode services, this disables:\n"
-                "  • Diagnostic helpers: DPS, WdiServiceHost, WdiSystemHost, WerSvc\n"
-                "  • Remote management: WinRM, lmhosts, dot3svc\n"
-                "  • Hyper-V / WSL: HvHost, WSLService, hns\n"
-                "  • Misc: wmiApSrv, PcaSvc, StiSvc, TapiSrv, WManSvc, perceptionsimulation\n\n"
-                "This can affect WSL, Hyper-V, remote desktop, and dev/IT tooling.\n"
-                "Do you want to continue?",
-                icon="warning"):
-            return
-        # Stage 2 — final confirmation
-        if not messagebox.askyesno(
-                "Final Confirmation",
-                "Are you absolutely sure?\n\nThis is difficult to reverse without a backup.",
-                icon="warning"):
-            return
-        dry = self.dry_run_var.get()
-        # Pre-compute backup path on main thread; actual backup runs in worker
-        backup_path = None
-        if not dry:
-            p = (pathlib.Path.home() / "Documents" / "NetTools Pro" /
-                 f"svc_pre_aggressive_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
-            p.parent.mkdir(parents=True, exist_ok=True)
-            backup_path = str(p)
-        self.ui_started()
-        self.output.clear()
-        self._log("START: Aggressive Debloat")
-        self.start_poll()
-        threading.Thread(target=self._worker_debloat,
-                         args=(_ALL_DEBLOAT_SERVICES, "Aggressive Debloat", dry, backup_path),
-                         daemon=True).start()
-
-    # ── Debloat worker (shared by safe + aggressive) ──────────────────────────
-
-    def _worker_debloat(self, service_list, label, dry, backup_path):
-        """Disable each service then set _MANUAL_SERVICES to Manual.
-        dry and backup_path are pre-captured on the main thread.
-        backup_path: if set, save auto-backup JSON before touching any service."""
-        # Backup first so it exists before any service is changed
-        if backup_path:
-            self._do_backup(backup_path)
-
-        self.q(f"{'─' * 55}", "dim")
-        self.q(f"{label}  {'[DRY RUN]' if dry else ''}  "
-               f"({len(service_list)} off, {len(_MANUAL_SERVICES)} manual)", "header")
-        ok = fail = 0
-
-        # Phase 1 — disable services
-        for svc in service_list:
-            if self.stop_event.is_set():
-                self.q("Stopped by user.", "warning")
-                self._finish(f"{label} stopped — OK: {ok}  Failed: {fail}", "warning")
-                return
-            success, line = self._backend.set_service_startup(svc, "Disabled", dry)
-            self.q(line, "warning" if dry else ("success" if success else "error"))
-            if success:
-                ok += 1
-            else:
-                fail += 1
-            if not dry:
-                self._log(line)
-
-        # Phase 2 — set manual services to Manual startup (both profiles)
-        if _MANUAL_SERVICES:
-            self.q(f"{'─' * 30}", "dim")
-            self.q("Setting to Manual startup:", "dim")
-        for svc in _MANUAL_SERVICES:
-            if self.stop_event.is_set():
-                break
-            success, line = self._backend.set_service_startup(svc, "Manual", dry)
-            self.q(line, "warning" if dry else ("success" if success else "error"))
-            if success:
-                ok += 1
-            else:
-                fail += 1
-            if not dry:
-                self._log(line)
-
-        self._finish(
-            f"{label} complete — OK: {ok}  Failed: {fail}",
-            "success" if fail == 0 else "warning")
+        self._debloat_window = DebloatWindow(self, self.dry_run_var.get())
 
 
 # ==================== Script Lab ====================

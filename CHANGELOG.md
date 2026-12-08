@@ -2,6 +2,12 @@
 
 All notable changes to NetTools Pro are documented here.
 
+## [1.11.0-rc.1] - Release candidate, 2026-12-08
+
+- Replace fixed Windows service lists with machine-specific Choose Your Own, Safe Automatic and Bare Bones profiles.
+- Preview effects on services, scheduled tasks, sign-in entries and Windows diagnostics. Record reversible changes in a machine-bound journal with a standalone recovery entry point.
+- Read existing Windows service backups with or without a UTF-8 byte-order mark.
+
 ## [1.10.2] - Local candidate, 2026-11-09
 
 - Subscribe to BlueZ D-Bus signals so new devices and RSSI updates reach the scanner.
